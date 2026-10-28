@@ -9,6 +9,7 @@ import { ScanControls } from '@/components/ScanControls';
 import { ResultsTable } from '@/components/ResultsTable';
 import { SettingsModal } from '@/components/SettingsModal';
 import { UrlDetailModal } from '@/components/UrlDetailModal';
+import { ScrollToTopButton } from '@/components/ScrollToTopButton';
 import { ScannedUrlItem, ApiSettings, ScanStats, VirusTotalData, URLScanData, OverallVerdict } from '@/lib/types';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
@@ -154,7 +155,16 @@ export default function Home() {
       };
 
       const sub = await post({ action: 'submit', url: item.url, visibility: settings.urlscanVisibility });
-      if (!sub.ok) return { status: 'error', malicious: false, error: sub.json.error || 'Lỗi tra cứu urlscan.io' };
+      if (!sub.ok) {
+        const is400 = sub.json.errorCode === 400 || sub.json.error?.includes('400') || sub.json.error?.includes('DNS Error');
+        return { 
+          status: 'error', 
+          malicious: false, 
+          error: sub.json.error || 'Lỗi tra cứu urlscan.io',
+          errorCode: is400 ? 400 : undefined,
+          errorDetail: sub.json.errorDetail || sub.json.errorMessage,
+        };
+      }
       if (sub.json.status !== 'submitted') return sub.json; // not_found (chưa có API key)
 
       // urlscan trả 404 đến khi scan xong; chờ ~6s rồi poll mỗi 3s, tối đa ~2 phút
@@ -394,7 +404,8 @@ export default function Home() {
     return (
       <main className="app-container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', color: '#94a3b8', fontSize: '0.9rem' }}>
         Đang kiểm tra đăng nhập...
-      </main>
+
+    </main>
     );
   }
 
@@ -455,6 +466,8 @@ export default function Home() {
         onClose={() => setSelectedDetailItem(null)}
       />
 
+      {/* Button cuộn lên đầu trang */}
+      <ScrollToTopButton />
     </main>
   );
 }

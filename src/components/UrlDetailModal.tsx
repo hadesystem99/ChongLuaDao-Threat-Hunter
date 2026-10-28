@@ -254,6 +254,52 @@ export const UrlDetailModal: React.FC<UrlDetailModalProps> = ({ item, onClose })
                     </div>
                   )}
                 </div>
+              ) : us.status === 'error' ? (
+                (() => {
+                  const is400 = 
+                    us.errorCode === 400 || 
+                    us.httpStatus === 400 || 
+                    us.error?.includes('400') || 
+                    us.error?.toLowerCase().includes('dns error') ||
+                    us.error?.toLowerCase().includes('could not resolve');
+
+                  if (is400) {
+                    return (
+                      <div className="card" style={{ padding: '24px', background: 'rgba(245, 158, 11, 0.05)', borderColor: 'rgba(245, 158, 11, 0.35)', borderRadius: '10px' }}>
+                        <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#f59e0b', marginBottom: '6px' }}>
+                          HTTP 400 Error
+                        </h3>
+                        <div style={{ fontSize: '0.95rem', fontWeight: 600, color: '#fbbf24', fontStyle: 'italic', marginBottom: '14px' }}>
+                          DNS Error - Could not resolve domain
+                        </div>
+                        <div style={{ fontSize: '0.84rem', color: '#cbd5e1', lineHeight: '1.6' }}>
+                          <strong style={{ color: '#f8fafc' }}>Explanation</strong>
+                          <p style={{ marginTop: '4px', color: '#94a3b8' }}>
+                            {us.errorDetail || `The domain ${item.domain} could not be resolved to a valid IPv4/IPv6 address. We won't try to load it in the browser.`}
+                          </p>
+                        </div>
+                        {us.reportUrl && (
+                          <div style={{ marginTop: '16px' }}>
+                            <a href={us.reportUrl} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">
+                              Xem trên urlscan.io ↗
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="card" style={{ padding: '20px', background: 'rgba(239, 68, 68, 0.05)', borderColor: 'rgba(239, 68, 68, 0.3)' }}>
+                      <h4 style={{ fontSize: '0.95rem', fontWeight: 600, color: '#ef4444', marginBottom: '6px' }}>
+                        Lỗi khi tra cứu urlscan.io
+                      </h4>
+                      <p style={{ fontSize: '0.82rem', color: '#f87171' }}>
+                        {us.error || 'Không thể lấy thông tin từ urlscan.io'}
+                      </p>
+                    </div>
+                  );
+                })()
               ) : (
                 <>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>

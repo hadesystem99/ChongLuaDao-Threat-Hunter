@@ -24,8 +24,8 @@ export function parseUrlsFromText(text: string, deduplicate = true): ScannedUrlI
     const line = lines[i];
     if (!line) continue;
 
-    // Kiểm tra xem dòng có chứa ID đơn thuần
-    const idMatch = line.match(idRegex);
+    // Kiểm tra xem dòng có chứa ID đơn thuần hoặc bắt đầu bằng ID
+    const idMatch = line.match(idRegex) || line.match(/^\s*#?(\d{4,9})\b[\t\s]+/);
     if (idMatch) {
       currentRawId = idMatch[1];
     }

@@ -19,6 +19,8 @@ export interface VirusTotalData {
   chongluadaoResult?: string;
   engines?: Record<string, VirusTotalEngineResult>;
   error?: string;
+  errorCode?: number;
+  errorDetail?: string;
   lastAnalysisDate?: number;
 }
 
@@ -40,6 +42,8 @@ export interface URLScanData {
   httpStatus?: number;
   scanTime?: string;
   error?: string;
+  errorCode?: number;
+  errorDetail?: string;
   uuid?: string;
   isNewScan?: boolean;
   message?: string;

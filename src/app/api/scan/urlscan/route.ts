@@ -77,7 +77,9 @@ async function submitScan(
     let j: any = {};
     try { j = JSON.parse(res.data); } catch { /* */ }
     // urlscan trả { message, description, status } vd: "DNS Error - Could not resolve domain"
-    throw new Error(`BAD_REQUEST:${j.description || j.message || res.data.slice(0, 100)}`);
+    const message = j.message || 'DNS Error - Could not resolve domain';
+    const description = j.description || j.message || res.data.slice(0, 150);
+    throw new Error(`BAD_REQUEST:${message}:::${description}`);
   }
   if (res.status === 401 || res.status === 403) throw new Error('API_KEY_INVALID');
   if (res.status !== 200) throw new Error(`Submit thất bại: HTTP ${res.status} - ${res.data.slice(0, 100)}`);
@@ -225,7 +227,16 @@ export async function POST(req: NextRequest) {
       }
       if (err.message?.startsWith('BAD_REQUEST:')) {
         return NextResponse.json(
-          { error: `urlscan.io từ chối URL: ${err.message.slice('BAD_REQUEST:'.length)}` },
+          (() => {
+            const raw = err.message.slice('BAD_REQUEST:'.length);
+            const [msg, desc] = raw.includes(':::') ? raw.split(':::') : [raw, raw];
+            return {
+              error: `HTTP 400 Error: ${msg}`,
+              errorCode: 400,
+              errorMessage: msg,
+              errorDetail: desc,
+            };
+          })(),
           { status: 400 }
         );
       }
